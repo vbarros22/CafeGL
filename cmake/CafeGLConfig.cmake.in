@@ -1,0 +1,30 @@
+@PACKAGE_INIT@
+
+# Usage in a wut project:
+#   find_package(CafeGL REQUIRED PATHS /path/to/dist/wiiu)
+#   target_link_libraries(my_app PRIVATE CafeGL::GL)
+
+get_filename_component(_cafegl_prefix "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+
+if(NOT TARGET CafeGL::CafeGLSL AND EXISTS "${_cafegl_prefix}/lib/libcafeglsl.a")
+    add_library(CafeGL::CafeGLSL STATIC IMPORTED)
+    set_target_properties(CafeGL::CafeGLSL PROPERTIES
+        IMPORTED_LOCATION "${_cafegl_prefix}/lib/libcafeglsl.a"
+        INTERFACE_INCLUDE_DIRECTORIES "${_cafegl_prefix}/include/cafeglsl")
+endif()
+
+if(NOT TARGET CafeGL::GL)
+    add_library(CafeGL::GL STATIC IMPORTED)
+    set_target_properties(CafeGL::GL PROPERTIES
+        IMPORTED_LOCATION "${_cafegl_prefix}/lib/libgl33_gx2_core.a"
+        INTERFACE_INCLUDE_DIRECTORIES "${_cafegl_prefix}/include")
+    set(_cafegl_deps wut m)
+    if(TARGET CafeGL::CafeGLSL)
+        list(PREPEND _cafegl_deps CafeGL::CafeGLSL)
+    endif()
+    set_target_properties(CafeGL::GL PROPERTIES INTERFACE_LINK_LIBRARIES "${_cafegl_deps}")
+    unset(_cafegl_deps)
+endif()
+
+unset(_cafegl_prefix)
+check_required_components(CafeGL)

@@ -1,0 +1,69 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  wiiu:
+    name: Wii U SDK (PowerPC)
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitppc:latest
+    env:
+      DEVKITPRO: /opt/devkitpro
+      DEVKITPPC: /opt/devkitpro/devkitPPC
+    steps:
+      - name: Install dependencies
+        run: |
+          rm -f /etc/apt/sources.list.d/devkitpro.list
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates git cmake pkg-config ninja-build \
+            python3-pip python3-setuptools python3-mako python3-yaml \
+            python3-packaging bison flex
+          pip3 install --no-cache-dir 'meson>=1.4' \
+            || pip3 install --no-cache-dir --break-system-packages 'meson>=1.4'
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build
+        run: ./scripts/build-wiiu.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cafegl-wiiu
+          path: dist/wiiu/
+          if-no-files-found: error
+
+  host-compiler:
+    name: glslcompiler (Linux x86_64)
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    env:
+      LDFLAGS: -static-libgcc -static-libstdc++
+    steps:
+      - name: Install dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential ca-certificates git pkg-config ninja-build \
+            python3-pip python3-setuptools python3-mako python3-yaml \
+            python3-packaging bison flex zlib1g-dev libexpat1-dev
+          pip3 install --no-cache-dir 'meson>=1.4' \
+            || pip3 install --no-cache-dir --break-system-packages 'meson>=1.4'
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build
+        run: ./scripts/build-host-compiler.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: glslcompiler-linux-x86_64
+          path: dist/host/
+          if-no-files-found: error

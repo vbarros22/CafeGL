@@ -1,0 +1,11 @@
+[submodule "external/gx2gl"]
+	path = external/gx2gl
+	url = https://github.com/vbarros22/gx2gl.git
+	branch = main
+	ignore = dirty
+[submodule "external/CafeGLSL"]
+	path = external/CafeGLSL
+	url = https://github.com/vbarros22/CafeGLSL.git
+	branch = main
+	ignore = dirty
+	shallow = true
