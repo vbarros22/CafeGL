@@ -7,6 +7,7 @@
 #include <coreinit/debug.h>
 #include <padscore/kpad.h>
 #include <vpad/input.h>
+#include <whb/gfx.h>
 #include <whb/proc.h>
 
 static const char *kVertexSrc = R"(#version 330 core
@@ -118,7 +119,12 @@ int main(int, char **) {
         poll_input();
         GX2GL_BeginFrame();  // no-op if a frame is already open
 
-        glViewport(0, 0, 1280, 720);
+        // The TV buffer follows the console's video setting (720p, 1080p...),
+        // so ask for its size instead of assuming one.
+        GX2ColorBuffer *tv = WHBGfxGetTVColourBuffer();
+        if (tv && tv->surface.width > 0 && tv->surface.height > 0) {
+            glViewport(0, 0, (GLsizei)tv->surface.width, (GLsizei)tv->surface.height);
+        }
         glClearColor(0.08f, 0.08f, 0.12f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
