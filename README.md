@@ -74,6 +74,11 @@ int main() {
 
 [`examples/triangle`](examples/triangle/main.cpp) is a complete program.
 
+### Things every app should do
+
+- **Read input every frame** (`VPADRead`, plus `KPADReadEx` if you support Wii Remotes), even if you ignore it. Aroma plugins such as screenshots, the plugin menu and other button combos detect buttons by hooking those calls. If an app never reads input, the plugins look broken.
+- **Keep the standard loop**: `while (WHBProcIsRunning()) { ... GX2GL_Present(); }`. When the app is closed from the HOME Menu, gx2gl detects that the GPU buffers were released and skips GPU work during cleanup. Before this fix, the console froze on exit.
+
 Note: GX2 uses a single uniform mode (registers or uniform blocks) for the vertex and pixel shader of each draw. gx2gl handles this for you, but see the [CafeGLSL README](external/CafeGLSL/README.md) if you mix in your own GX2 code.
 
 ## Precompiling shaders on PC (optional)

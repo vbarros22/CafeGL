@@ -5,6 +5,8 @@
 #include <gx2gl/present.h>
 
 #include <coreinit/debug.h>
+#include <padscore/kpad.h>
+#include <vpad/input.h>
 #include <whb/proc.h>
 
 static const char *kVertexSrc = R"(#version 330 core
@@ -24,6 +26,22 @@ void main() {
     FragColor = vec4(vColor, 1.0);
 }
 )";
+
+// Read the GamePad and Wii Remotes every frame, even if the app ignores them.
+// Aroma plugins (screenshots, the plugin menu, any button combo) hook
+// VPADRead/WPADRead to see the buttons: an app that never reads input
+// makes them all look broken.
+static void poll_input() {
+    VPADStatus vpad;
+    VPADReadError vpad_error;
+    VPADRead(VPAD_CHAN_0, &vpad, 1, &vpad_error);
+
+    KPADStatus kpad;
+    KPADError kpad_error;
+    for (int chan = 0; chan < 4; ++chan) {
+        KPADReadEx((KPADChan)chan, &kpad, 1, &kpad_error);
+    }
+}
 
 static GLuint compile(GLenum type, const char *src) {
     GLuint shader = glCreateShader(type);
@@ -60,6 +78,7 @@ static GLuint link(GLuint vs, GLuint fs) {
 
 int main(int, char **) {
     WHBProcInit();
+    KPADInit();
 
     GX2GL_Context ctx = GX2GL_CreateContext();
     if (!ctx) {
@@ -92,7 +111,11 @@ int main(int, char **) {
                           (void *)(2 * sizeof(float)));
     glEnableVertexAttribArray(1);
 
+    // WHBProcIsRunning() returns false once the app is closed from the
+    // HOME Menu. By then the GPU buffers are gone; gx2gl knows this and
+    // skips the GPU work in the cleanup below.
     while (WHBProcIsRunning()) {
+        poll_input();
         GX2GL_BeginFrame();  // no-op if a frame is already open
 
         glViewport(0, 0, 1280, 720);
@@ -112,6 +135,7 @@ int main(int, char **) {
     GX2GL_MakeCurrent(nullptr);
     GX2GL_DeleteContext(ctx);
 
+    KPADShutdown();
     WHBProcShutdown();
     return 0;
 }
