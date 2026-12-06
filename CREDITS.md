@@ -9,6 +9,10 @@ CafeGL is glue around two projects. All the heavy lifting is theirs.
 | **Mesa** | Compiler front end and R600 back end used by CafeGLSL | [mesa3d.org](https://www.mesa3d.org) | — | see Mesa's docs |
 | **wut / devkitPro** | Wii U toolchain and runtime | [devkitPro](https://devkitpro.org), [wut](https://github.com/devkitPro/wut) | — | see upstream |
 
+gx2gl tracks the `main` branch of our fork, which carries every fix found
+porting Taisei and Yamagi Quake II. CafeGLSL tracks the `geometry-shaders`
+branch of our fork, which adds geometry shader support on top of `main`.
+
 When you ship a binary built with CafeGL, include the license notices of
 gx2gl, CafeGLSL and Mesa alongside it. `scripts/build-wiiu.sh` copies them
 into `dist/wiiu/licenses/` for you.

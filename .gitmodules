@@ -6,6 +6,6 @@
 [submodule "external/CafeGLSL"]
 	path = external/CafeGLSL
 	url = https://github.com/vbarros22/CafeGLSL.git
-	branch = main
+	branch = geometry-shaders
 	ignore = dirty
 	shallow = true
